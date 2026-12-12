@@ -3,6 +3,8 @@
 namespace Novadaemon\FilamentPrettyJson\Trait;
 
 use Filament\Support\Concerns\CanBeCopied;
+use Illuminate\Contracts\Support\Jsonable;
+use stdClass;
 
 trait Copyable
 {
@@ -12,6 +14,18 @@ trait Copyable
     {
         $state = $this->getState();
 
-        return $state == 'null' ? null : $state;
+        if ($state instanceof Jsonable) {
+            $state = $state->toJson();
+        }
+
+        if (is_array($state) || $state instanceof stdClass) {
+            $state = json_encode($state);
+        }
+
+        if ($state === null || $state === 'null' || $state === false) {
+            return null;
+        }
+
+        return (string) $state;
     }
 }
